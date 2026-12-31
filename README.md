@@ -17,14 +17,14 @@
 
 ## 毛玻璃 ≠ 液态玻璃
 
-这是 v0.2.0 重做的核心，v0.1.0 犯的错就是做成了毛玻璃：
+这是本组件的核心。v0.1.0 做成了毛玻璃；v0.2.0 原理对了但折射没真生效（见下）；v0.3.0 截图验证修好：
 
 | | 毛玻璃（glassmorphism） | 液态玻璃（本组件） |
 |---|---|---|
 | 光学原理 | **散射**：大模糊把背景整块糊掉 | **弯折**：透镜折射，只在边缘掰弯背景 |
 | 内部 | 一团雾，字不可读 | **清透锐利**，背景文字可读 |
 | 边缘 | 和中间一样糊 | 直线明显弯曲/压缩，像水滴压在画报上 |
-| 模糊量 | 10–30px | **0.6px**（只是轻微散射，配角） |
+| 模糊量 | 10–30px | **0.25px**（只是轻微散射，配角） |
 | 色散 | 无 | 边缘细微 RGB 彩虹边 |
 | 高光 | 整面均匀亮 | 45° / −135° 两道方向性边缘高光 |
 
@@ -65,18 +65,18 @@
 | 属性 | 说明 | 默认 |
 |---|---|---|
 | `radius` | 圆角 px | 28（按钮/导航 999，卡片 36） |
-| `blur` | 背景模糊 px（保持低！） | 0.6 |
-| `refraction` | 透镜折射强度 0–200 | 110（卡片 125，按钮 85） |
-| `bevel` | 折射边缘带宽度 px | 自动（≤52） |
-| `dispersion` | 边缘色散 0–1 | 0.35 |
-| `saturation` | 背景饱和度 % | 135 |
+| `blur` | 背景模糊 px（保持低！） | 0.25 |
+| `refraction` | 透镜折射强度 0–200 | 72（卡片 82，按钮 56） |
+| `bevel` | 折射边缘带宽度 px | 自动（≤28） |
+| `dispersion` | 边缘色散 0–1 | 0.10 |
+| `saturation` | 背景饱和度 % | 122 |
 | `tint` | 玻璃色调（CSS 颜色） | 近乎透明 |
 | `highlight` | 高光强度 0–1 | 0.8 |
 | `adaptive` | `off` 关闭背景亮度自适应 | 开 |
 | `interactive` | 加上按压光晕+膨胀（按钮默认开） | — |
 
 ```html
-<liquid-glass radius="40" refraction="130" dispersion="0.5" interactive>
+<liquid-glass radius="40" refraction="100" dispersion="0.25" interactive>
   <div style="padding:26px 36px">拖过文字看边缘</div>
 </liquid-glass>
 
@@ -86,9 +86,15 @@
 
 按钮支持键盘（Enter/空格）和 `click` 事件；样式可用 `::part(glass)` / `::part(content)` 微调。
 
+## v0.3.0 修复：折射为什么之前没生效
+
+v0.2.0 把 SVG 滤镜放在 light DOM、玻璃在 Shadow DOM 里。`backdrop-filter: url(#id)` 的引用**跨不过 Shadow 边界**，url 部分静默失效，只剩 `blur()` 生效——所以看起来还是毛玻璃。v0.3.0 把滤镜移进组件自己的 Shadow Root（同树引用），桌面与安卓 Chromium 截图验证边缘弯折明显：
+
+![修前修后对比](docs/refraction-before-after.png)
+
 ## 限制（实话）
 
-- **透镜折射目前只有 Chromium**（Chrome/Edge 等）支持 `backdrop-filter: url(...)`；Safari、Firefox 自动降级为轻模糊 + 高光，**没有边缘弯折**，质感弱一截但能用
+- **透镜折射目前只有 Chromium**（桌面 Chrome/Edge、安卓 Chrome）支持 `backdrop-filter: url(...)`，已用无头 Chromium（安卓 UA、手机视口）截图验证；Safari、Firefox 自动降级为轻模糊 + 高光，**没有边缘弯折**，质感弱一截但能用
 - 自适应是近似采样：只读下层元素的背景色/渐变第一色，背景是照片/canvas 时读不准，按中性处理
 - 位移贴图按元素尺寸生成，尺寸变化自动重算；超大面积玻璃开销较大，建议用在按钮/卡片/导航这类小件上
 - 本项目是受液态玻璃设计语言启发的独立实现，**非苹果官方产品，与 Apple Inc. 无关**，不含苹果商标/素材

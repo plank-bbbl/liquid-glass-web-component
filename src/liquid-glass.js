@@ -1,9 +1,9 @@
 /*!
- * liquid-glass-web-component v0.2.0
+ * liquid-glass-web-component v0.3.0
  * Liquid Glass style native Web Components. Zero dependencies.
  * MIT (c) 2026 鈴木 — not affiliated with Apple Inc.
  *
- * v0.2.0 is displacement-first, blur-second. Frosted glass (glassmorphism)
+ * v0.3.0 is displacement-first, blur-second. Frosted glass (glassmorphism)
  * scatters light: a big backdrop blur that fogs everything behind it.
  * Liquid glass bends light: the interior stays clear and sharp, and only
  * a bevel band at the rim refracts like a lens — straight lines behind
@@ -18,11 +18,11 @@
  *
  * Attributes (all optional):
  *   radius      corner radius in px             (default per element)
- *   blur        backdrop blur in px             (default 0.6 — keep it low!)
- *   refraction  lensing strength 0-200          (default 110, Chromium only)
+ *   blur        backdrop blur in px             (default 0.25 — keep it low!)
+ *   refraction  lensing strength 0-200          (default 72, Chromium only)
  *   bevel       width of the refracting rim, px (default auto)
- *   dispersion  chromatic fringe at the rim 0-1 (default .35)
- *   saturation  backdrop saturation %           (default 135)
+ *   dispersion  chromatic fringe at the rim 0-1 (default .10)
+ *   saturation  backdrop saturation %           (default 122)
  *   tint        CSS color for the glass tint    (default near-clear)
  *   highlight   specular highlight strength 0-1 (default .8)
  *   adaptive    "off" disables background-luminance adaptation
@@ -87,7 +87,7 @@ function displacementMap(w, h, radius, bevel) {
         const gx = sdRoundRect(x + e, y) - sdRoundRect(x - e, y);
         const gy = sdRoundRect(x, y + e) - sdRoundRect(x, y - e);
         const len = Math.hypot(gx, gy) || 1;
-        const s = slope(dist / B);
+        const s = Math.pow(slope(dist / B), 1.8); // sharpen: rim bends, interior stays clear
         dx = (gx / len) * s;
         dy = (gy / len) * s;
       }
@@ -129,18 +129,15 @@ class LiquidGlassBase extends HTMLElement {
             'saturation', 'tint', 'highlight', 'adaptive'];
   }
   get defaults() {
-    return { radius: 28, blur: 0.6, refraction: 110, bevel: 0,
-             dispersion: 0.35, saturation: 135, highlight: 0.8 };
+    return { radius: 28, blur: 0.25, refraction: 72, bevel: 0,
+             dispersion: 0.10, saturation: 122, highlight: 0.8 };
   }
   num(name) {
     const v = parseFloat(this.getAttribute(name));
     return Number.isFinite(v) ? v : this.defaults[name];
   }
   connectedCallback() {
-    if (this._built) {
-      if (this._svgHost && !this._svgHost.isConnected) document.body.appendChild(this._svgHost);
-      this._apply(); this._observe(); return;
-    }
+    if (this._built) { this._apply(); this._observe(); return; }
     this._built = true;
     this._id = 'lg-' + (++uid);
     const root = this.attachShadow({ mode: 'open' });
@@ -157,7 +154,7 @@ class LiquidGlassBase extends HTMLElement {
             inset 0 0 0 1px rgba(255,255,255,calc(var(--lg-hl) * .18)),
             inset 0 1px 1px rgba(255,255,255,calc(var(--lg-hl) * .55)),
             inset 0 -1px 1px rgba(255,255,255,calc(var(--lg-hl) * .22)),
-            inset 0 0 18px rgba(255,255,255,calc(var(--lg-hl) * .10)),
+            inset 0 0 10px rgba(255,255,255,calc(var(--lg-hl) * .05)),
             0 10px 30px rgba(0,0,0,var(--lg-shadow,.18)),
             0 2px 8px rgba(0,0,0,calc(var(--lg-shadow,.18) * .6));
           transition: transform .5s cubic-bezier(.34,1.7,.4,1),
@@ -189,8 +186,8 @@ class LiquidGlassBase extends HTMLElement {
           content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
           border-radius: inherit; corner-shape: inherit;
           background: radial-gradient(160px circle at var(--mx,30%) var(--my,20%),
-            rgba(255,255,255,calc(var(--lg-hl) * .28)), rgba(255,255,255,0) 65%);
-          mix-blend-mode: screen; opacity: .8;
+            rgba(255,255,255,calc(var(--lg-hl) * .16)), rgba(255,255,255,0) 65%);
+          mix-blend-mode: screen; opacity: .55;
         }
         .illumination {
           position: absolute; z-index: 1; pointer-events: none; border-radius: 50%;
@@ -225,8 +222,12 @@ class LiquidGlassBase extends HTMLElement {
         <div class="content" part="content"><slot></slot></div>
       </div>`;
     this._glass = root.querySelector('.glass');
-    // The SVG filter lives in the light DOM: backdrop-filter url(#id)
-    // references resolve reliably there in Chromium.
+    // CRITICAL: the SVG filter must live INSIDE this shadow root.
+    // backdrop-filter: url(#id) references do NOT cross the shadow
+    // boundary — with the filter in the light DOM the url() silently
+    // fails and only the blur() part applies, i.e. plain frosted glass
+    // (v0.2.0 bug, confirmed by screenshot). Same-tree reference works
+    // in desktop and Android Chromium.
     // Three displacement passes at slightly different scales, one per
     // colour channel, recombined — chromatic dispersion at the rim.
     this._svgHost = document.createElement('div');
@@ -240,7 +241,7 @@ class LiquidGlassBase extends HTMLElement {
       <svg width="0" height="0">
         <filter id="${this._id}" x="-20%" y="-20%" width="140%" height="140%"
                 color-interpolation-filters="sRGB">
-          <feImage result="map" preserveAspectRatio="none"/>
+          <feImage result="map" x="0" y="0" preserveAspectRatio="none"/>
           ${chan('R', '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')}
           ${chan('G', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0')}
           ${chan('B', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0')}
@@ -248,14 +249,14 @@ class LiquidGlassBase extends HTMLElement {
           <feComposite in="rg" in2="cB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0"/>
         </filter>
       </svg>`;
-    document.body.appendChild(this._svgHost);
+    root.appendChild(this._svgHost);
     this._feImage = this._svgHost.querySelector('feImage');
     this._feDisps = [...this._svgHost.querySelectorAll('feDisplacementMap')];
     this._apply();
     this._bindPointer();
     this._observe();
   }
-  disconnectedCallback() { this._ro?.disconnect(); this._svgHost?.remove(); this._mapKey = null; }
+  disconnectedCallback() { this._ro?.disconnect(); this._mapKey = null; }
   attributeChangedCallback() { if (this._built) this._apply(); }
   _observe() {
     this._ro?.disconnect();
@@ -268,14 +269,14 @@ class LiquidGlassBase extends HTMLElement {
   }
   _bevelPx(w, h) {
     const b = this.num('bevel');
-    return b > 0 ? b : Math.min(52, Math.min(w, h) * 0.48);
+    return b > 0 ? b : Math.min(28, Math.min(w, h) * 0.30);
   }
   _apply() {
     const radius = this.num('radius');
     this.style.setProperty('--lg-radius', radius + 'px');
     this.style.setProperty('--lg-hl', Math.min(1, Math.max(0, this.num('highlight'))));
     // Near-clear by default: tint is a whisper, not a fog.
-    this.style.setProperty('--lg-tint', this.getAttribute('tint') || 'rgba(255,255,255,.06)');
+    this.style.setProperty('--lg-tint', this.getAttribute('tint') || 'rgba(255,255,255,.03)');
     const blur = this.num('blur'), sat = this.num('saturation');
     const refr = this.num('refraction');
     const disp = Math.min(1, Math.max(0, this.num('dispersion')));
@@ -285,7 +286,7 @@ class LiquidGlassBase extends HTMLElement {
     this._glass.style.backdropFilter = filter;
     this._glass.style.webkitBackdropFilter = filter;
     // R bends most, B least: the spread is the rainbow fringe.
-    const spread = 1 + disp * 0.16;
+    const spread = 1 + disp * 0.07;
     const scales = { R: refr * spread, G: refr, B: refr / spread };
     for (const fe of this._feDisps) fe.setAttribute('scale', scales[fe.dataset.chan]);
     this._mapKey = null;
@@ -314,7 +315,7 @@ class LiquidGlassBase extends HTMLElement {
       this.classList.toggle('lg-on-light', lum >= 0.18);
       if (!this.hasAttribute('tint')) {
         this.style.setProperty('--lg-tint',
-          lum < 0.18 ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.05)');
+          lum < 0.18 ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.03)');
       }
     });
   }
@@ -349,11 +350,11 @@ class LiquidGlassBase extends HTMLElement {
 
 class LiquidGlass extends LiquidGlassBase {}
 class LiquidGlassCard extends LiquidGlassBase {
-  get defaults() { return { ...super.defaults, radius: 36, refraction: 125 }; }
+  get defaults() { return { ...super.defaults, radius: 36, refraction: 82 }; }
   get extraStyle() { return `:host{display:block}.content{padding:22px}`; }
 }
 class LiquidGlassButton extends LiquidGlassBase {
-  get defaults() { return { ...super.defaults, radius: 999, refraction: 85, highlight: 0.9 }; }
+  get defaults() { return { ...super.defaults, radius: 999, refraction: 56, highlight: 0.9 }; }
   get pressable() { return true; }
   get extraStyle() {
     return `:host{font:600 16px/1 -apple-system,"PingFang SC",sans-serif;color:inherit}
@@ -374,7 +375,7 @@ class LiquidGlassButton extends LiquidGlassBase {
   }
 }
 class LiquidGlassNav extends LiquidGlassBase {
-  get defaults() { return { ...super.defaults, radius: 999, refraction: 95, highlight: 0.85 }; }
+  get defaults() { return { ...super.defaults, radius: 999, refraction: 62, highlight: 0.85 }; }
   get extraStyle() {
     return `:host{display:block}.content{display:flex;align-items:center;gap:6px;
             padding:8px 14px;flex-wrap:wrap}

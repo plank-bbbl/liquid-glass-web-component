@@ -131,7 +131,7 @@ a{color:#0b5fa5}
         <h3 style="font-size:21px">Liquid</h3>
         <p>Lensing bends light. The middle stays sharp and readable; only the rim curves the lines behind it.</p>
       </div>
-      <span class="tag">液态玻璃 blur 0.6</span>
+      <span class="tag">液态玻璃 blur 0.25</span>
       <liquid-glass class="drag" radius="34">
         <div class="inner">边缘才弯</div>
       </liquid-glass>
@@ -140,10 +140,10 @@ a{color:#0b5fa5}
 
   <h2 id="tune">调参</h2>
   <liquid-glass-card class="panel">
-    <div class="ctl"><span>折射强度</span><input type="range" id="c-refraction" min="0" max="200" value="110"><b id="v-refraction">110</b></div>
-    <div class="ctl"><span>模糊（低！）</span><input type="range" id="c-blur" min="0" max="20" step="0.2" value="0.6"><b id="v-blur">0.6</b></div>
-    <div class="ctl"><span>边缘宽度</span><input type="range" id="c-bevel" min="6" max="90" value="52"><b id="v-bevel">52</b></div>
-    <div class="ctl"><span>色散</span><input type="range" id="c-dispersion" min="0" max="100" value="35"><b id="v-dispersion">35</b></div>
+    <div class="ctl"><span>折射强度</span><input type="range" id="c-refraction" min="0" max="200" value="72"><b id="v-refraction">72</b></div>
+    <div class="ctl"><span>模糊（低！）</span><input type="range" id="c-blur" min="0" max="20" step="0.2" value="0.25"><b id="v-blur">0.25</b></div>
+    <div class="ctl"><span>边缘宽度</span><input type="range" id="c-bevel" min="6" max="90" value="28"><b id="v-bevel">28</b></div>
+    <div class="ctl"><span>色散</span><input type="range" id="c-dispersion" min="0" max="100" value="10"><b id="v-dispersion">10</b></div>
     <div class="ctl"><span>圆角</span><input type="range" id="c-radius" min="0" max="90" value="40"><b id="v-radius">40</b></div>
     <div class="ctl"><span>高光</span><input type="range" id="c-highlight" min="0" max="100" value="80"><b id="v-highlight">80</b></div>
     <p class="note" style="margin:12px 0 0">实时作用在最上面那块可拖动的玻璃上。把模糊拉高，你会亲眼看着它变回毛玻璃。</p>
