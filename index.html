@@ -2,104 +2,192 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>liquid-glass-web-component · 液态玻璃 Web 组件演示</title>
-<meta name="description" content="原生 Web Component 实现的液态玻璃风格组件：边缘折射、镜面高光、按压形变，零依赖单文件。">
+<meta name="description" content="位移优先的液态玻璃 Web Component：内部清透、边缘透镜折射+色散，不是毛玻璃。零依赖单文件。">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;overflow-x:hidden}
-.bg{position:fixed;inset:0;z-index:-1;background:
- radial-gradient(60vw 60vw at 15% 10%,#ff9a3d,transparent 60%),
- radial-gradient(55vw 55vw at 85% 20%,#ff3d7e,transparent 60%),
- radial-gradient(65vw 65vw at 80% 90%,#3d7bff,transparent 62%),
- radial-gradient(50vw 50vw at 10% 95%,#00c896,transparent 60%),
- linear-gradient(150deg,#5b2ee5,#0b5fa5 55%,#00a08a);
- background-size:180% 180%;animation:drift 22s ease-in-out infinite alternate}
-@keyframes drift{from{background-position:0% 0%}to{background-position:100% 100%}}
-.wrap{max-width:900px;margin:0 auto;padding:22px 16px 70px}
-nav{display:flex;justify-content:center;margin-bottom:34px}
-h1{font-size:clamp(34px,7vw,58px);margin:0;text-align:center;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.25)}
-.sub{text-align:center;opacity:.92;line-height:1.7;margin:12px auto 30px;max-width:560px}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#14202e;overflow-x:hidden;
+ background:linear-gradient(160deg,#fdf6ec,#e8f2fb 55%,#fdeef4)}
+.wrap{max-width:920px;margin:0 auto;padding:22px 16px 70px}
+nav{display:flex;justify-content:center;margin-bottom:30px}
+h1{font-size:clamp(34px,7vw,56px);margin:0;text-align:center;letter-spacing:-.02em}
+.sub{text-align:center;line-height:1.8;margin:12px auto 8px;max-width:620px;color:#3c4c5e}
+.sub b{color:#0b5fa5}
 .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:20px 0}
-.stage{position:relative;height:340px;margin:26px 0;border-radius:28px;overflow:hidden;
- background:repeating-linear-gradient(45deg,#ff5f6d 0 46px,#ffc371 46px 92px,#24c6dc 92px 138px,#514a9d 138px 184px)}
-.stage p{position:absolute;left:16px;top:10px;margin:0;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.4)}
-#drag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;cursor:grab}
-#drag:active{cursor:grabbing}
-#drag .inner{padding:26px 34px;text-align:center;font-weight:700;font-size:20px}
-#drag small{display:block;font-weight:500;opacity:.9;margin-top:6px;font-size:13px}
-.panel{max-width:560px;margin:0 auto}
-.panel h2{margin:0 0 14px;font-size:19px}
-.ctl{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
-input[type=range]{width:100%;accent-color:#fff}
-code{background:rgba(0,0,0,.28);padding:2px 7px;border-radius:7px;font-size:13px}
-.foot{text-align:center;opacity:.85;font-size:13px;line-height:1.9;margin-top:34px}
-a{color:#fff}
-@media(max-width:560px){.stage{height:300px}.ctl{grid-template-columns:74px 1fr 40px}}
+h2{font-size:21px;margin:38px 0 6px}
+.note{color:#5a6b7d;line-height:1.7;margin:0 0 14px;font-size:14.5px}
+/* --- refraction test stages --- */
+.stage{position:relative;height:360px;border-radius:28px;overflow:hidden;
+ box-shadow:inset 0 0 0 1px rgba(20,40,60,.12),0 18px 44px rgba(30,60,100,.14)}
+.stage .tag{position:absolute;left:14px;top:12px;z-index:5;background:rgba(10,20,35,.72);color:#fff;
+ padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.bg-text{background:#fffdf7;color:#1c2733;padding:52px 26px;font-size:17px;line-height:1.85}
+.bg-text h3{margin:0 0 8px;font-size:26px}
+.bg-grid{background:
+ repeating-linear-gradient(0deg,transparent 0 31px,rgba(20,90,180,.55) 31px 33px),
+ repeating-linear-gradient(90deg,transparent 0 31px,rgba(20,90,180,.55) 31px 33px),
+ linear-gradient(135deg,#fff8e6,#e6f4ff)}
+.bg-stripes{background:repeating-linear-gradient(45deg,#ff5f6d 0 42px,#ffc371 42px 84px,#24c6dc 84px 126px,#514a9d 126px 168px)}
+.bg-photo{background:
+ radial-gradient(46% 60% at 78% 22%,#ffe9a8 0 18%,transparent 55%),
+ radial-gradient(70% 55% at 18% 88%,#1d7a5f 0 42%,transparent 72%),
+ radial-gradient(60% 50% at 88% 92%,#274b9f 0 40%,transparent 75%),
+ linear-gradient(180deg,#8fd0ff 0%,#cfeeff 42%,#7fc98f 78%,#3f8f5f 100%)}
+.drag{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);touch-action:none;cursor:grab;z-index:4}
+.drag:active{cursor:grabbing}
+.drag .inner{padding:24px 36px;text-align:center;font-weight:700;font-size:20px;color:#10202f;
+ text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.drag small{display:block;font-weight:500;opacity:.85;margin-top:6px;font-size:13px}
+/* --- comparison --- */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs .stage{height:300px}
+.vs .drag .inner{padding:20px 26px;font-size:17px}
+.toggle{display:flex;gap:8px;justify-content:center;margin:14px 0 4px}
+.toggle button{font:600 15px/1 inherit;padding:11px 22px;border-radius:999px;border:1px solid rgba(20,60,100,.25);
+ background:#fff;color:#234;cursor:pointer}
+.toggle button.on{background:#0b5fa5;color:#fff;border-color:#0b5fa5}
+.panel{max-width:580px;margin:0 auto}
+.panel h2{margin:0 0 14px}
+.ctl{display:grid;grid-template-columns:92px 1fr 46px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+input[type=range]{width:100%;accent-color:#0b5fa5}
+code{background:rgba(15,50,90,.1);padding:2px 7px;border-radius:7px;font-size:13px}
+.foot{text-align:center;color:#5a6b7d;font-size:13px;line-height:1.9;margin-top:40px}
+a{color:#0b5fa5}
+@media(max-width:640px){.stage{height:320px}.vs{grid-template-columns:1fr}.vs .stage{height:260px}
+ .ctl{grid-template-columns:80px 1fr 42px}.bg-text{font-size:15.5px;padding:48px 18px}}
 </style></head><body>
-<div class="bg"></div>
 <div class="wrap">
   <nav><liquid-glass-nav>
-    <a href="#">首页</a><a href="#play">把玩</a><a href="#tune">调参</a>
+    <a href="#lens">透镜</a><a href="#vs">对比</a><a href="#tune">调参</a>
     <a href="https://github.com/plank-bbbl/liquid-glass-web-component">GitHub</a>
   </liquid-glass-nav></nav>
 
   <h1>Liquid Glass</h1>
-  <p class="sub">原生 Web Component 的液态玻璃：边缘折射、镜面高光、按压形变。<br>
-  零依赖，单文件，<code>&lt;liquid-glass&gt;</code> 包住内容就能用。</p>
+  <p class="sub"><b>毛玻璃散射光，液态玻璃弯折光。</b><br>
+  内部清透、背景锐利，只在边缘一圈像透镜一样把画面弯折压缩，带一点色散彩虹边。
+  位移优先，模糊只是配角。零依赖单文件，<code>&lt;liquid-glass&gt;</code> 包住内容就能用。</p>
 
   <div class="row">
     <liquid-glass-button id="btn1">按我试试</liquid-glass-button>
-    <liquid-glass-button tint="rgba(60,140,255,.35)">蓝色玻璃</liquid-glass-button>
-    <liquid-glass-button tint="rgba(255,90,140,.35)" radius="18">方一点</liquid-glass-button>
+    <liquid-glass-button tint="rgba(60,140,255,.22)">蓝色玻璃</liquid-glass-button>
+    <liquid-glass-button tint="rgba(255,90,140,.22)" radius="18">方一点</liquid-glass-button>
   </div>
 
-  <div class="stage" id="play">
-    <p>拖动这块玻璃，看边缘怎么折射背景 ↓</p>
-    <liquid-glass id="drag" radius="36" blur="8" refraction="85" interactive>
-      <div class="inner">拖我<small>边缘折射 · Chromium 效果最佳</small></div>
+  <h2 id="lens">拖过文字，看边缘弯折</h2>
+  <p class="note">把玻璃拖过段落：中间的字保持锐利可读，穿过边缘一圈的字被弯曲压缩——这就是透镜，不是模糊。</p>
+  <div class="stage">
+    <div class="bg-text" style="position:absolute;inset:0">
+      <h3>清透，是液态玻璃的底线</h3>
+      <p>毛玻璃把背景整块糊掉，字糊成一团；液态玻璃像一滴水压在画报上，中间清清楚楚，只有边缘把线条掰弯。拖动这块玻璃，盯着它边缘那一圈看：横线会弯，字会被压缩，边缘还泛着细细的彩虹色散。</p>
+      <p>The quick brown fox jumps over the lazy dog. 0123456789 — straight lines bend at the rim, stay sharp in the middle. 这正是 displacement-first、blur-second 的区别。</p>
+    </div>
+    <span class="tag">文字背景 · 拖我</span>
+    <liquid-glass class="drag" id="drag" radius="40" interactive>
+      <div class="inner">拖我<small>边缘折射 · 内部清透</small></div>
     </liquid-glass>
   </div>
 
-  <liquid-glass-card class="panel" id="tune">
-    <h2>调参（实时作用在上面那块玻璃）</h2>
-    <div class="ctl"><span>圆角</span><input type="range" id="c-radius" min="0" max="80" value="36"><b id="v-radius">36</b></div>
-    <div class="ctl"><span>模糊</span><input type="range" id="c-blur" min="0" max="30" value="8"><b id="v-blur">8</b></div>
-    <div class="ctl"><span>折射强度</span><input type="range" id="c-refraction" min="0" max="120" value="85"><b id="v-refraction">85</b></div>
-    <div class="ctl"><span>饱和度</span><input type="range" id="c-saturation" min="100" max="260" value="180"><b id="v-saturation">180</b></div>
-    <div class="ctl"><span>高光</span><input type="range" id="c-highlight" min="0" max="100" value="70"><b id="v-highlight">70</b></div>
-  </liquid-glass-card>
-
-  <div class="row" style="margin-top:30px">
-    <liquid-glass-card style="max-width:400px">
+  <h2>网格、条纹、风景</h2>
+  <p class="note">直线和色块最能暴露折射：网格线穿过边缘应该明显拐弯。</p>
+  <div class="stage bg-grid">
+    <span class="tag">网格线</span>
+    <liquid-glass class="drag" radius="999" style="left:32%">
+      <div class="inner" style="padding:30px 44px">透镜</div>
+    </liquid-glass>
+    <liquid-glass-button class="drag" style="left:72%;top:38%">按钮也折射</liquid-glass-button>
+  </div>
+  <div class="stage bg-stripes" style="margin-top:14px;height:280px">
+    <span class="tag">彩色条纹</span>
+    <liquid-glass class="drag" radius="36">
+      <div class="inner">条纹在边缘弯了</div>
+    </liquid-glass>
+  </div>
+  <div class="stage bg-photo" style="margin-top:14px;height:300px">
+    <span class="tag">风景</span>
+    <liquid-glass-card class="drag" style="width:min(420px,86%)">
       <b>卡片形态</b>
-      <p style="margin:8px 0 0;line-height:1.7;opacity:.95">内容放进标签里就行，玻璃自己处理模糊、折射和高光。手机上也能拖、也能按。</p>
+      <p style="margin:8px 0 0;line-height:1.7">背景透过卡片依然看得清山水，边缘一圈把景色掰弯。按压时光从指尖扩散，玻璃微微膨胀，像液体。</p>
     </liquid-glass-card>
   </div>
 
+  <h2 id="vs">毛玻璃 vs 液态玻璃</h2>
+  <p class="note">同一块玻璃、同一段文字。左边整块糊掉，右边中间锐利、边缘弯折。用开关也能把上面那块拖动的玻璃切成毛玻璃对比。</p>
+  <div class="toggle">
+    <button id="mode-liquid" class="on">液态玻璃</button>
+    <button id="mode-frost">毛玻璃</button>
+  </div>
+  <div class="vs">
+    <div class="stage">
+      <div class="bg-text" style="position:absolute;inset:0;font-size:15px">
+        <h3 style="font-size:21px">Frosted</h3>
+        <p>Blur scatters light. Everything behind the glass turns to fog, edge to edge, and the text is gone.</p>
+      </div>
+      <span class="tag">毛玻璃 blur 18</span>
+      <liquid-glass class="drag" radius="34" blur="18" refraction="0" saturation="170" tint="rgba(255,255,255,.28)">
+        <div class="inner">整块都糊</div>
+      </liquid-glass>
+    </div>
+    <div class="stage">
+      <div class="bg-text" style="position:absolute;inset:0;font-size:15px">
+        <h3 style="font-size:21px">Liquid</h3>
+        <p>Lensing bends light. The middle stays sharp and readable; only the rim curves the lines behind it.</p>
+      </div>
+      <span class="tag">液态玻璃 blur 0.6</span>
+      <liquid-glass class="drag" radius="34">
+        <div class="inner">边缘才弯</div>
+      </liquid-glass>
+    </div>
+  </div>
+
+  <h2 id="tune">调参</h2>
+  <liquid-glass-card class="panel">
+    <div class="ctl"><span>折射强度</span><input type="range" id="c-refraction" min="0" max="200" value="110"><b id="v-refraction">110</b></div>
+    <div class="ctl"><span>模糊（低！）</span><input type="range" id="c-blur" min="0" max="20" step="0.2" value="0.6"><b id="v-blur">0.6</b></div>
+    <div class="ctl"><span>边缘宽度</span><input type="range" id="c-bevel" min="6" max="90" value="52"><b id="v-bevel">52</b></div>
+    <div class="ctl"><span>色散</span><input type="range" id="c-dispersion" min="0" max="100" value="35"><b id="v-dispersion">35</b></div>
+    <div class="ctl"><span>圆角</span><input type="range" id="c-radius" min="0" max="90" value="40"><b id="v-radius">40</b></div>
+    <div class="ctl"><span>高光</span><input type="range" id="c-highlight" min="0" max="100" value="80"><b id="v-highlight">80</b></div>
+    <p class="note" style="margin:12px 0 0">实时作用在最上面那块可拖动的玻璃上。把模糊拉高，你会亲眼看着它变回毛玻璃。</p>
+  </liquid-glass-card>
+
   <p class="foot">
-    边缘折射用 SVG feDisplacementMap + backdrop-filter，目前 Chromium 支持；<br>
-    Safari / Firefox 自动降级为毛玻璃 + 高光。非苹果官方产品，与 Apple Inc. 无关。<br>
+    折射用 SVG feDisplacementMap + backdrop-filter，目前 Chromium 支持；<br>
+    Safari / Firefox 自动降级为轻模糊 + 高光（没有透镜弯折）。非苹果官方产品，与 Apple Inc. 无关。<br>
     MIT © 2026 鈴木 · <a href="https://github.com/plank-bbbl/liquid-glass-web-component">源码与用法</a>
   </p>
 </div>
 <script type="module" src="./dist/liquid-glass.js"></script>
 <script>
-// drag
-const drag = document.getElementById('drag'), stage = document.querySelector('.stage');
-let dx=0, dy=0, sx=0, sy=0, dragging=false;
-drag.addEventListener('pointerdown', e=>{dragging=true;sx=e.clientX-dx;sy=e.clientY-dy;drag.setPointerCapture(e.pointerId)});
-drag.addEventListener('pointermove', e=>{if(!dragging)return;dx=e.clientX-sx;dy=e.clientY-sy;
-  drag.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`});
-for(const t of ['pointerup','pointercancel']) drag.addEventListener(t,()=>dragging=false);
+// drag (all .drag inside stages, transform-based)
+for (const el of document.querySelectorAll('.drag')) {
+  let dx=0, dy=0, sx=0, sy=0, on=false;
+  el.addEventListener('pointerdown', e=>{on=true;sx=e.clientX-dx;sy=e.clientY-dy;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove', e=>{if(!on)return;dx=e.clientX-sx;dy=e.clientY-sy;
+    el.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`});
+  for (const t of ['pointerup','pointercancel']) el.addEventListener(t,()=>on=false);
+}
+// frosted vs liquid toggle on the hero draggable
+const drag = document.getElementById('drag');
+const liquidBtn = document.getElementById('mode-liquid'), frostBtn = document.getElementById('mode-frost');
+function setMode(frost) {
+  liquidBtn.classList.toggle('on', !frost); frostBtn.classList.toggle('on', frost);
+  if (frost) { drag.setAttribute('blur','18'); drag.setAttribute('refraction','0');
+               drag.setAttribute('tint','rgba(255,255,255,.28)'); }
+  else { drag.setAttribute('blur', document.getElementById('c-blur').value);
+         drag.setAttribute('refraction', document.getElementById('c-refraction').value);
+         drag.removeAttribute('tint'); }
+}
+liquidBtn.addEventListener('click', ()=>setMode(false));
+frostBtn.addEventListener('click', ()=>setMode(true));
 // sliders
-for(const name of ['radius','blur','refraction','saturation','highlight']){
+for (const name of ['refraction','blur','bevel','dispersion','radius','highlight']) {
   const c=document.getElementById('c-'+name), v=document.getElementById('v-'+name);
   c.addEventListener('input',()=>{
     v.textContent=c.value;
-    drag.setAttribute(name, name==='highlight' ? c.value/100 : c.value);
+    drag.setAttribute(name, (name==='highlight'||name==='dispersion') ? c.value/100 : c.value);
   });
 }
 document.getElementById('btn1').addEventListener('click',e=>{
-  e.currentTarget.textContent='弹回来了 ✓';
+  e.currentTarget.textContent='光散开了 ✓';
   setTimeout(()=>e.currentTarget.textContent='按我试试',1200);
 });
 </script>
