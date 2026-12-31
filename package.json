@@ -1,6 +1,6 @@
 {
   "author": "鈴木",
-  "description": "Liquid Glass native Web Components: displacement-first lensing refraction with chromatic dispersion, clear interior, specular rim. Not frosted glass. Zero dependencies.",
+  "description": "Liquid Glass native Web Components in iOS 26 shapes: floating pill tab bar, toolbar, glass slider/switch/menu. Displacement-first lensing refraction, not frosted glass. Zero dependencies.",
   "homepage": "https://plank-bbbl.github.io/liquid-glass-web-component/",
   "keywords": [
     "web-components",
@@ -19,5 +19,5 @@
     "url": "https://github.com/plank-bbbl/liquid-glass-web-component.git"
   },
   "type": "module",
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

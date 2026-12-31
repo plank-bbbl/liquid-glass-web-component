@@ -9,7 +9,9 @@
 [![Web Components](https://img.shields.io/badge/Web%20Components-Custom%20Elements-blue.svg)](#用法)
 [![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-orange.svg)](https://plank-bbbl.github.io/liquid-glass-web-component/)
 
-**[▶ 在线演示](https://plank-bbbl.github.io/liquid-glass-web-component/)**（拖过文字看边缘弯折，有毛玻璃对比开关，手机能玩）
+**[▶ 在线演示](https://plank-bbbl.github.io/liquid-glass-web-component/)**（一台手机屏：滚动内容看它从悬浮玻璃底下滑过，手机能玩）
+
+![v0.4.0 演示：手机屏 + 控件](docs/demo-v0.4.0-desktop.png)
 
 </div>
 
@@ -39,7 +41,8 @@
 - **按压光晕 + 液态膨胀** —— 按下时光从指尖扩散，玻璃微微变大、圆角变大，松开弹回
 - **squircle 圆角** —— `corner-shape: squircle` 渐进增强（Chromium 139+），不支持时普通圆角
 - **原生 Web Component** —— Custom Elements + Shadow DOM，任何框架/无框架都能用；零依赖单文件
-- **四种形态** —— 通用玻璃、按钮、卡片、导航栏
+- **iOS 26 形态（v0.4.0）** —— 悬浮胶囊 Tab Bar（选中指示器弹簧滑动）、工具栏胶囊、圆形图标按钮、玻璃滑杆（拖动膨胀）、玻璃开关、菜单面板；`appearance="clear|tinted"` 清透/着色两种外观
+- **基础形态** —— 通用玻璃、按钮、卡片、导航栏
 
 ## 快速开始
 
@@ -54,6 +57,28 @@
 <liquid-glass-nav>
   <a href="#">首页</a><a href="#">关于</a>
 </liquid-glass-nav>
+
+<!-- iOS 26 形态 -->
+<liquid-glass-tab-bar>
+  <lg-tab icon="house" label="首页" selected></lg-tab>
+  <lg-tab icon="music" label="音乐"></lg-tab>
+  <lg-tab icon="person" label="我的"></lg-tab>
+</liquid-glass-tab-bar>
+
+<liquid-glass-toolbar>
+  <lg-tool icon="trash" label="删除" danger></lg-tool>
+  <lg-tool icon="folder" label="文件夹"></lg-tool>
+  <lg-tool icon="share" label="分享"></lg-tool>
+</liquid-glass-toolbar>
+<liquid-glass-icon-button icon="search" aria-label="搜索"></liquid-glass-icon-button>
+
+<liquid-glass-slider value="60"></liquid-glass-slider>
+<liquid-glass-switch checked></liquid-glass-switch>
+
+<liquid-glass-menu>
+  <lg-menu-item icon="share" label="分享"></lg-menu-item>
+  <lg-menu-item icon="trash" label="删除" danger></lg-menu-item>
+</liquid-glass-menu>
 ```
 
 > 折射需要背后有线条/文字/色块可弯——放在文字段落、网格、照片上最明显；纯色背景上看不出弯折。**别把 `blur` 调高**，那就变回毛玻璃了。
@@ -74,6 +99,7 @@
 | `highlight` | 高光强度 0–1 | 0.8 |
 | `adaptive` | `off` 关闭背景亮度自适应 | 开 |
 | `interactive` | 加上按压光晕+膨胀（按钮默认开） | — |
+| `appearance` | `clear` 清透 / `tinted` 着色（更不透明，保可读性） | clear |
 
 ```html
 <liquid-glass radius="40" refraction="100" dispersion="0.25" interactive>
@@ -85,6 +111,9 @@
 ```
 
 按钮支持键盘（Enter/空格）和 `click` 事件；样式可用 `::part(glass)` / `::part(content)` 微调。
+Tab Bar 发 `change`（`detail: {index, value}`），工具栏发 `tool`（`detail: {label}`），
+滑杆发 `input`/`change`（`detail: {value}`），开关发 `change`（`detail: {checked}`），
+菜单发 `select`/`cancel`/`confirm`。图标为自绘 SVG（house/compass/music/photo/person/search/trash/folder/share/copy/eye/plus/star…）。
 
 ## v0.3.0 修复：折射为什么之前没生效
 
